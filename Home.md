@@ -141,3 +141,5 @@ export const REPORT_CHANNEL = gql`
 
 ```
 
+- idを取得できるfiledは必ずidを取得すること。取得できない
+
