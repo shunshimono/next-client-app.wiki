@@ -106,4 +106,38 @@ export const GET_ME_EMAIL = gql`
 ```
 
 
+- ユニオン型でも共通のフィールドの場合はインラインフラグメント外に書くこと
+```gql
+
+// NG
+export const REPORT_CHANNEL = gql`
+  mutation ReportChannel($input: ReportInput!) {
+    report(input: $input){
+      ... on ErrorUnauthorized{
+        message
+      }
+      ... on ErrorNotFound{
+        message
+      }
+      ... on ErrorValidationFailed{
+        message
+      }
+      ... on ErrorInternal{
+        message
+      }
+      ... on FanUserError{
+        message
+      }
+    }
+}`
+
+// OK
+export const REPORT_CHANNEL = gql`
+  mutation ReportChannel($input: ReportInput!) {
+   report(input: $input){
+      message
+   }
+ }`
+
+```
 
