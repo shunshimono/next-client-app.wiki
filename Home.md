@@ -200,5 +200,18 @@ export const GET_ME_EMAIL = gql`
 `;
 ```
 
+- idないけど開発者が意思を持ってmergeすることもできる
+```ts
+export const client = new ApolloClient({
+  uri: process.env.GRAPHQL_ENDPOINT || 'http://localhost:4000/query',
+  cache: new InMemoryCache({
+    typePolicies:{
+      me:{
+        merge: true,
+      }
+    }
+  }),
+})
 
+```
 
