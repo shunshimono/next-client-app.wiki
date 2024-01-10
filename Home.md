@@ -141,7 +141,7 @@ export const REPORT_CHANNEL = gql`
 
 ```
 
-- idを取得できるfiledは必ずidを取得すること。apollo clientはidを使って、cacheの正規化を行い、重複する形状のクエリだった場合、前回のリクエストを結果を使い回すので、idがないとcacheの正規を行えず、不要にリクエストが走ることになる。
+- root_queryでidを取得できるschemaは必ずidを取得すること。apollo clientはidを使って、cacheの正規化を行い、重複する形状のクエリだった場合、前回のリクエストを結果を使い回すので、idがないとcacheの正規を行えず、不要にリクエストが走ることになる。
 
 
 id一緒だー！！cachemergeしとこ！ってなる
@@ -214,4 +214,3 @@ export const client = new ApolloClient({
 })
 
 ```
-
