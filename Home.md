@@ -222,19 +222,19 @@ response
 
 #### リクエストフロー
 
-1. cacheにdataが存在しない場合
+1. cacheが存在しない場合
 
 ```mermaid
 sequenceDiagram
   Apollo Client->>InMemoryCache: artist(id: "1")
   Note over InMemoryCache: artist(id: "1") property not hit
   InMemoryCache->>GraphQL Server: サーバーリクエスト実行
-  GraphQL Server->>InMemoryCache: サーバーからのartist(id: "1")の結果が返る
-  Note over InMemoryCache: artist(id: "1"):Artist:4...1でcache作る
+  GraphQL Server->>InMemoryCache: サーバーから結果が返る
+  Note over InMemoryCache: artist(id: "1"):Artist:4...1でcaching
   InMemoryCache->>Apollo Client: cache返す
 ```
 
-2. cacheにdataが存在する場合
+2. cacheが存在する場合
 
 ```mermaid
 sequenceDiagram
@@ -244,4 +244,7 @@ sequenceDiagram
   Note over GraphQL Server: (サーバーへのリクエストは行われない)
 ```
 
-#### オブジェクトへの保存方法
+#### cacheへのアクセス方法
+
+1. "\_\_typename:id"をkeyにして、参照先を作成していく
+2.
