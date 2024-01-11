@@ -269,3 +269,21 @@ function Child({ data }: Props) {
 ```
 
 このコードでは、PageコンポーネントからChildコンポーネントへのデータの受け渡しに型GetArtistQueryが使用されています。これにより、Childコンポーネント内でdataを扱う際に、型安全性が確保されます。また、data.artistやdata.artist.idなどのフィールドにアクセスする際に、存在しないプロパティへのアクセスや型不一致によるエラーを防ぐことができます。
+
+### Tips
+
+#### Relay Style Paginationを利用した実装方法について
+
+TODO
+
+#### Next.js Apollo Clientの設定の仕方
+
+TODO
+
+#### React Server Componentsの使い方について
+
+TODO
+
+#### おすすめ拡張機能
+
+TODO
