@@ -72,29 +72,34 @@ query GetMeEmail {
 </table>
 
 ### 命名規則について
-- 以下の理由から命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
-- 今後バックエンド側がパフォーマンス的な観点で確認を行う可能性を含め、探索しやすいようにする
-
-ex...`me.gql`
+1. gqlファイル 
+- 命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
+- ex...`me.gql`
 `artist.gql`
 `topCarousels.gql`
 
-
-### オペレーション名について
-
+2. operation名
 - UpperCamelCaseでプレフィックスに動詞を付け命名を行う
+<table>
+<tr>
+<td> OK</td> <td> NG </td>
+</tr>
+<tr>
+<td>
 
 ```gql
-
-// OK
 query GetMeEmail {
   me {
     id
     email
   }
 }
+```
 
-// NG
+</td>
+<td>
+
+```gql
 query MeEmail {
   me {
     id
@@ -104,6 +109,22 @@ query MeEmail {
 
 
 ```
+
+</td>
+</tr>
+</table>
+
+3. Fragment名
+
+- - UpperCamelCaseでプレフィックスにCoreを付け命名を行う
+
+
+
+
+### オペレーション名について
+
+- UpperCamelCaseでプレフィックスに動詞を付け命名を行う
+
 
 - me schemaを利用する場合は、me.qglにqueryを定義する
 - プレフィックスに動詞を付ける
