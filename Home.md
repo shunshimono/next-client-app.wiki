@@ -4,46 +4,11 @@
 
 ### 拡張子
 
-tsファイルより記述量が少ないため、gqlの拡張子を利用する
+GraphQLクエリの定義には.gql拡張子を使用します。  
+.gqlファイルでクエリを記述することで、クエリの管理がより明確かつ集中的に行え、開発プロセスが効率化されます。
 
-<table>
-<tr>
-<td> .ts </td> <td> .gql </td>
-</tr>
-<tr>
-<td>
-
-```ts
-import { gql } from '@apollo/client'
-
-const CORE_ME_INFO_FIELDS = gql`
-  fragment CoreMeInfo on Me {
-    id
-  }
-`
-
-const GET_ME_GENDER = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeGender {
-    me {
-      ...CoreMeInfo
-      gender
-    }
-  }
-`
-
-const GET_ME_EMAIL = gql`
-  query GetMeEmail {
-    me {
-      ...CoreMeInfo
-      email
-    }
-  }
-`
-```
-
-</td>
-<td>
+GraphQL ファイルでのクエリ定義（.gql）  
+.gqlファイルでは、クエリを直接記述します。フラグメントの再利用やクエリの構造がより明確になり、開発者にとって理解しやすくなります。
 
 ```gql
 fragment CoreMeInfo on Me {
@@ -65,29 +30,26 @@ query GetMeEmail {
 }
 ```
 
-</td>
-</tr>
-</table>
+このアプローチにより、GraphQLクエリが整理され、再利用しやすくなります。  
+また、.gqlファイルはGraphQL Code Generatorのようなツールとの統合が容易であり、型安全性や開発効率が向上します。
 
 ### 命名規則
 
-1. gqlファイル
+1. `.gql`ファイルの命名
 
-命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
-ex...`me.gql`
-`artist.gql`
-`topCarousels.gql`
+`.gql`ファイルの命名には、`root_query`や`root_mutation`に合わせてlowerCamelCase（最初の単語は小文字で、以降の単語の最初の文字は大文字）を用います。
 
-2. operation名
+例：
 
-UpperCamelCaseでプレフィックスに動詞を付け命名を行う
+- `me.gql`
+- `artist.gql`
+- `topCarousels.gql`
 
-<table>
-<tr>
-<td> OK</td> <td> NG </td>
-</tr>
-<tr>
-<td>
+2. オペレーション名
+
+GraphQLのオペレーション（クエリやミューテーション）の命名にはUpperCamelCase（各単語の最初の文字は大文字）を用い、プレフィックスには適切な動詞を付けます。
+
+正しい例：
 
 ```gql
 query GetMeEmail {
@@ -98,8 +60,7 @@ query GetMeEmail {
 }
 ```
 
-</td>
-<td>
+誤った例：
 
 ```gql
 query MeEmail {
@@ -110,30 +71,41 @@ query MeEmail {
 }
 ```
 
-</td>
-</tr>
-</table>
+3. フラグメント名
 
-3. Fragment名
+GraphQLのフラグメント名にはUpperCamelCase（各単語の最初の文字は大文字）を使用し、プレフィックスとして「Core」を付けることで、そのフラグメントが共通または核となるフィールドセットを表すことを明示します。
 
-UpperCamelCaseでプレフィックスにCoreを付け命名を行う
+フラグメント命名の例：
+
+- `CoreUser`
+- `CoreProductDetails`
+- `CoreContactInfo`
+
+この命名規則により、フラグメントがプロジェクト内のどこで使用されているか、またその目的が一目でわかりやすくなります。共通フラグメントの使用は、クエリの重複を減らし、メンテナンスを容易にするための重要な戦略です。
+
+正しい例：
+
+```gql
+fragment CoreMeInfo on Me {
+  id
+  name
+  email
+}
+```
+
+このアプローチにより、フラグメントが明確に定義され、再利用しやすくなります。また、プロジェクト全体での一貫性と整理が促進され、開発プロセスの効率化が図られます。
 
 ### Query,Mutation定義粒度
 
-共通して利用するfiledはFragment化し、機能単位でQuery,Mutationを定義する
+共通して利用されるフィールドはフラグメント化し、個々の機能単位でクエリやミューテーションを定義することが重要です。これにより、データのオーバーフェッチ（必要以上のデータの取得）を防ぎ、効率的なデータ取得を実現します。
 
 > [!WARNING]
-> 機能を実装する際に、不要なfiledを取得しないようにするに注意してください。
+> 機能を実装する際に、必要ないフィールドを取得しないように注意してください。これは、特にネットワーク帯域が限られている環境で重要です。
 
-<table>
-<tr>
-<td> OK </td> <td> NG </td>
-</tr>
-<tr>
-<td>
+正しい例：
 
 ```gql
-# 機能A,B共通利用filed
+# 機能A,B共通利用フィールド
 fragment CoreMeInfo on Me {
   id
 }
@@ -149,13 +121,13 @@ query GetMeGender {
 # 機能Bで利用
 query GetMeEmail {
   me {
+    ...CoreMeInfo
     email
   }
 }
 ```
 
-</td>
-<td>
+誤った例：
 
 ```gql
 # 機能A,B共通利用filed
@@ -173,10 +145,6 @@ query GetMeInfo {
   }
 }
 ```
-
-</td>
-</tr>
-</table>
 
 ### Apollo Client Cache
 
