@@ -1,9 +1,133 @@
 # コーディング規約
 
-## GraphQLについて
+## GraphQL / Apollo Client
 
-### 拡張子について
-- 拡張機能のサポートgqlの拡張子を利用する
+### スキーマ定義ファイル拡張子について
+#### 以下の理由からgqlの拡張子を利用する
+- 記述量が短い
+- スキーマ定義ファイルをgql拡張子を利用することで、意図しない箇所でのschema定義を防ぐことができる
+
+<table>
+<tr>
+<td> .ts </td> <td> .gql </td>
+</tr>
+<tr>
+<td>
+
+```ts
+import { gql } from '@apollo/client'
+
+const CORE_ME_INFO_FIELDS = gql`
+  fragment CoreMeInfo on Me {
+    id
+  }
+`
+
+const GET_ME_GENDER = gql`
+  ${CORE_ME_INFO_FIELDS}
+  query GetMeGender {
+    me {
+      ...CoreMeInfo
+      gender
+    }
+  }
+`
+
+const GET_ME_EMAIL = gql`
+  query GetMeEmail {
+    me {
+      ...CoreMeInfo
+      email
+    }
+  }
+`
+```
+
+</td>
+<td>
+
+```gql
+fragment CoreMeInfo on Me {
+  id
+}
+
+query GetMeGender {
+  me {
+    ...CoreMeInfo
+    gender
+  }
+}
+
+query GetMeEmail {
+  me {
+    ...CoreMeInfo
+    email
+  }
+}
+
+```
+
+</td>
+</tr>
+</table>
+
+`.ts`
+```ts
+// NG
+import { gql } from '@apollo/client'
+
+const CORE_ME_INFO_FIELDS = gql`
+  fragment CoreMeInfo on Me {
+    id
+  }
+`
+
+const GET_ME_GENDER = gql`
+  ${CORE_ME_INFO_FIELDS}
+  query GetMeGender {
+    me {
+      ...CoreMeInfo
+      gender
+    }
+  }
+`
+
+const GET_ME_EMAIL = gql`
+  query GetMeEmail {
+    me {
+      ...CoreMeInfo
+      email
+    }
+  }
+`
+
+```
+
+`.gql`
+```gql
+// OK
+fragment CoreMeInfo on Me {
+  id
+}
+
+query GetMeGender {
+  me {
+    ...CoreMeInfo
+    gender
+  }
+}
+
+query GetMeEmail {
+  me {
+    ...CoreMeInfo
+    email
+  }
+}
+
+```
+
+
+
 
 ### ファイル命名規則
 - 今後バックエンド側がパフォーマンス的な観点でschema確認を行う可能性を含め、探しやすいように命名はroot_query,root_mutationに合わせる
