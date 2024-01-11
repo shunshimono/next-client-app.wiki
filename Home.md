@@ -180,16 +180,50 @@ query GetMeInfo {
 ### Cache
 Apollo Clientは GraphQLクエリ結果をメモリ内キャッシュ（グローバルな値）に保存する。これにより、同様のリクエストを送信することなく、すでにキャッシュされたデータのクエリにほぼ即座に応答できるようになる[機構](https://www.apollographql.com/docs/react/caching/overview/)を持っている
 
+query
+
+```gql
+query GetEvent {
+  event(idOrSlug: "1") {
+    __typename
+    id
+  }
+}
+```
+
+response
+
+```json
+{
+  "data": {
+    "event": {
+      "__typename": "Event",
+      "id": "9fec9820-3551-4665-8d97-1cf8f52b3e16"
+    }
+  }
+}
+```
+
 - Cacheにdataが存在しない場合のリクエストフロー
 
 ```mermaid
 sequenceDiagram
+  Apollo Client->>InMemoryCache: GetEvent(idOrSlug: "1")
+  Note over InMemoryCache: Event:9...6 でcacheがhitしない
+  InMemoryCache->>GraphQL Server: サーバーリクエスト実行
+  GraphQL Server->>InMemoryCache: サーバーからeventの結果返る
+  Note over InMemoryCache: Event:9...6でcache作る
+  InMemoryCache->>Apollo Client: Eventのcache返す
+```
+
+- Cacheにdataが存在する場合のリクエストフロー
+
+```mermaid
+sequenceDiagram
   Apollo Client->>InMemoryCache: GetBook(bookId: "5")
-  Note over InMemoryCache: Book:5 で正規化されたcacheが見つからなかった
-  InMemoryCache->>GraphQL Server: Serverリクエスト
-  GraphQL Server->>InMemoryCache: Server responds<br/>with Book
-  Note over InMemoryCache: Book:5 is cached
-  InMemoryCache->>Apollo Client: Returns Book
+  Note over InMemoryCache: Event:9...6 でcacheがhit
+  InMemoryCache->>Apollo Client: Eventのcache返す
+  Note over GraphQL Server: (Server is never queried)
 ```
 
 
