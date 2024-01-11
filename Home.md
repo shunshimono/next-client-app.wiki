@@ -4,7 +4,7 @@
 
 ### 拡張子
 
-tsファイルより記述量が少ないため、gqlの拡張子を利用する 
+tsファイルより記述量が少ないため、gqlの拡張子を利用する
 
 <table>
 <tr>
@@ -75,12 +75,13 @@ query GetMeEmail {
 
 命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
 ex...`me.gql`
-  `artist.gql`
-  `topCarousels.gql`
+`artist.gql`
+`topCarousels.gql`
 
 2. operation名
 
 UpperCamelCaseでプレフィックスに動詞を付け命名を行う
+
 <table>
 <tr>
 <td> OK</td> <td> NG </td>
@@ -182,6 +183,7 @@ query GetMeInfo {
 Apollo Clientは GraphQLクエリ結果をメモリ内キャッシュ（グローバルな値）に保存する。これにより、同様のリクエストを送信することなく、すでにキャッシュされたデータのクエリにほぼ即座に応答できるようになる[機構](https://www.apollographql.com/docs/react/caching/overview/)を持っている
 
 cache構成
+
 ```json
 {
   "ROOT_QUERY": {
@@ -193,7 +195,6 @@ cache構成
     "id": "40c7073c-4a9c-c9e7-514d-e4b827964071"
   }
 }
-
 ```
 
 query
@@ -204,7 +205,6 @@ query GetArtist {
     id
   }
 }
-
 ```
 
 response
@@ -226,22 +226,22 @@ response
 
 ```mermaid
 sequenceDiagram
-  Apollo Client->>InMemoryCache: GetEvent(idOrSlug: "1")
-  Note over InMemoryCache: Event:9...6 でcacheがhitしない
+  Apollo Client->>InMemoryCache: artist(id: "1")
+  Note over InMemoryCache: artist(id: "1") property not hit
   InMemoryCache->>GraphQL Server: サーバーリクエスト実行
-  GraphQL Server->>InMemoryCache: サーバーからeventの結果返る
-  Note over InMemoryCache: Event:9...6でcache作る
-  InMemoryCache->>Apollo Client: Eventのcache返す
+  GraphQL Server->>InMemoryCache: サーバーからのartist(id: "1")の結果が返る
+  Note over InMemoryCache: artist(id: "1"):Artist:4...1でcache作る
+  InMemoryCache->>Apollo Client: cache返す
 ```
 
 2. cacheにdataが存在する場合
 
 ```mermaid
 sequenceDiagram
-  Apollo Client->>InMemoryCache: GetBook(bookId: "5")
-  Note over InMemoryCache: Event:9...6 でcacheがhit
-  InMemoryCache->>Apollo Client: Eventのcache返す
-  Note over GraphQL Server: (Server is never queried)
+  Apollo Client->>InMemoryCache: artist(id: "1")
+  Note over InMemoryCache: artist(id: "1") property hit
+  InMemoryCache->>Apollo Client: artist(id: "1"):Artist:4...1のcache返す
+  Note over GraphQL Server: (サーバーへのリクエストは行われない)
 ```
 
 #### オブジェクトへの保存方法
