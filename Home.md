@@ -177,5 +177,28 @@ query GetMeInfo {
 </tr>
 </table>
 
-### Apollo Client Cache
+### Cache
 Apollo Clientはidと__typenameを利用しcacheの正規化を行い、サービス内回遊中（SPA遷移中）であれば、同様のリクエストを実行しない[機構](https://www.apollographql.com/docs/react/caching/overview/)があるため、schemaでidを取得することが可能なfiledの場合必ずidを取得すること。
+
+idないと前回のcache dataがパージされる
+```gql
+// コンポーネントAで利用
+export const GET_ME_INFO = gql`
+  ${CORE_ME_INFO_FIELDS}
+  query GetMeInfo {
+    me {
+      name
+    }
+  }
+`;
+
+// コンポーネントBで利用
+export const GET_ME_EMAIL = gql`
+  ${CORE_ME_INFO_FIELDS}
+  query GetMeInfo {
+    me {
+      email
+    }
+  }
+`;
+```
