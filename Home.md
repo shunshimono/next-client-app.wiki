@@ -178,11 +178,46 @@ query GetMeInfo {
 </tr>
 </table>
 
-### Cache
+### Apollo Client Cache
 
-Apollo Clientは GraphQLクエリ結果をメモリ内キャッシュ（グローバルな値）に保存する。これにより、同様のリクエストを送信することなく、すでにキャッシュされたデータのクエリにほぼ即座に応答できるようになる[機構](https://www.apollographql.com/docs/react/caching/overview/)を持っている
+Apollo Clientは、GraphQLクエリの結果をメモリ内キャッシュに保存します。これにより、同じリクエストを再度送信することなく、既にキャッシュされたデータに対してほぼ即座に応答することが可能となります。この機構は、アプリケーションのパフォーマンスを向上させ、不要なネットワークリクエストを削減します。
 
-cache構成
+クエリとレスポンス、キャッシュ構成例
+
+1. クエリの送信
+
+最初に、Apollo Clientを介してGraphQLサーバーにクエリを送信します。この例では、IDが "1" のアーティストに関する情報を取得するクエリが実行されます。
+
+クエリ例：
+
+```gql
+query GetArtist {
+  artist(id: "1") {
+    id
+  }
+}
+```
+
+2. サーバーからのレスポンス
+
+サーバーはクエリに応じてデータを処理し、レスポンスとしてクライアントに返します。このレスポンスには、要求されたデータ（この場合はアーティストのID）と、データの型が含まれます。
+
+レスポンス例：
+
+```json
+{
+  "data": {
+    "artist": {
+      "__typename": "Artist",
+      "id": "40c7073c-4a9c-c9e7-514d-e4b827964071"
+    }
+  }
+}
+```
+
+3. キャッシュへのデータ保存
+
+Apollo Clientはレスポンスを受け取ると、自動的にそのデータを内部キャッシュに保存します。このプロセスでは、各オブジェクトに対して\_\_typename と id の組み合わせでキャッシュキーが生成されます
 
 ```json
 {
@@ -196,55 +231,3 @@ cache構成
   }
 }
 ```
-
-query
-
-```gql
-query GetArtist {
-  artist(id: "1") {
-    id
-  }
-}
-```
-
-response
-
-```json
-{
-  "data": {
-    "event": {
-      "__typename": "Event",
-      "id": "9fec9820-3551-4665-8d97-1cf8f52b3e16"
-    }
-  }
-}
-```
-
-#### リクエストフロー
-
-1. cacheが存在しない場合
-
-```mermaid
-sequenceDiagram
-  Apollo Client->>InMemoryCache: artist(id: "1")
-  Note over InMemoryCache: artist(id: "1") property not hit
-  InMemoryCache->>GraphQL Server: サーバーリクエスト実行
-  GraphQL Server->>InMemoryCache: サーバーから結果が返る
-  Note over InMemoryCache: artist(id: "1"):Artist:4...1でcaching
-  InMemoryCache->>Apollo Client: cache返す
-```
-
-2. cacheが存在する場合
-
-```mermaid
-sequenceDiagram
-  Apollo Client->>InMemoryCache: artist(id: "1")
-  Note over InMemoryCache: artist(id: "1") property hit
-  InMemoryCache->>Apollo Client: artist(id: "1"):Artist:4...1のcache返す
-  Note over GraphQL Server: (サーバーへのリクエストは行われない)
-```
-
-#### cacheへのアクセス方法
-
-1. "\_\_typename:id"をkeyにして、参照先を作成していく
-2.
