@@ -120,208 +120,26 @@ query MeEmail {
 
 
 
+### Query,Mutation 定義粒度について
+- 共通して利用するfiledはFragment化し、機能単位でQuery,Mutationを定義する
 
-### オペレーション名について
+```
+fragment CoreMeInfo on Me {
+  id
+}
 
-- UpperCamelCaseでプレフィックスに動詞を付け命名を行う
-
-
-- me schemaを利用する場合は、me.qglにqueryを定義する
-- プレフィックスに動詞を付ける
-```gql
-query GET_ME_INFO{
+query GetMeGender {
   me {
-    birthDay
+    ...CoreMeInfo
+    gender
+  }
+}
+
+query GetMeEmail {
+  me {
+    id
+    email
   }
 }
 ```
-- ユースケース⓵ コンポーネントA、コンポーネントBでもme queryを利用するが取得するfiledが違う場合はFragmentを利用する
-共通filedをフラグメントで定義
-```gql
-export const CORE_ME_INFO_FIELDS = gql`
-  fragment CoreMeInfo on Me {
-    id
-  }
-`;
 
-// コンポーネントAで利用
-export const GET_ME_GENDER = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      ...CORE_ME_INFO_FIELDS
-      gender
-    }
-  }
-`;
-
-// コンポーネントBで利用
-export const GET_ME_EMAIL = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      ...CORE_ME_INFO_FIELDS
-      email
-    }
-  }
-`;
-```
-
-- ユースケース② コンポーネントAで利用するクエリのfiled取得少ない番をコンポーネントB利用したい場合でも、クエリの使い回しはしない（多い場合でも一緒）。コンポーネントAで利用で利用したクエリが先に実行された場合、apollo clientのcacheにdataが溜まり、コンポーネントBで利用で利用するはずだった、GET_ME_EMAILが実行されずに勝手にコンポーネントAで利用したクエリの結果を使ってくれる。コンポーネントBが初回にレンダリングされたとき、コンポーネントAのクエリを利用すると、想定外の負荷がかかるので以下の方法を選択すること
-```gql
-export const CORE_ME_INFO_FIELDS = gql`
-  fragment CoreMeInfo on Me {
-    id
-  }
-`;
-
-// コンポーネントAで利用
-export const GET_ME_INFO = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      ...CORE_ME_INFO_FIELDS
-      name
-      iconImage
-      email
-      phoneNumber
-      realFamilyName
-      realFirstName
-      realFamilyNameKana
-      realFirstNameKana
-      birthYear
-      birthMonth
-      birthDay
-      prefecture
-      gender
-      walletAddress
-      creditCards
-      isEmailVerified
-      language
-      createdAt
-      updatedAt
-    }
-  }
-`;
-
-// コンポーネントBで利用
-export const GET_ME_EMAIL = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      ...CORE_ME_INFO_FIELDS
-      email
-    }
-  }
-`;
-```
-
-
-- ユニオン型でも共通のフィールドの場合はインラインフラグメント外に書くこと
-```gql
-
-// NG
-export const REPORT_CHANNEL = gql`
-  mutation ReportChannel($input: ReportInput!) {
-    report(input: $input){
-      ... on ErrorUnauthorized{
-        message
-      }
-      ... on ErrorNotFound{
-        message
-      }
-      ... on ErrorValidationFailed{
-        message
-      }
-      ... on ErrorInternal{
-        message
-      }
-      ... on FanUserError{
-        message
-      }
-    }
-}`
-
-// OK
-export const REPORT_CHANNEL = gql`
-  mutation ReportChannel($input: ReportInput!) {
-   report(input: $input){
-      message
-   }
- }`
-
-```
-
-- root_queryでidを取得できるschemaは必ずidを取得すること。apollo clientはidを使って、cacheの正規化を行い、重複する形状のクエリだった場合、前回のリクエストを結果を使い回すので、idがないとcacheの正規を行えず、不要にリクエストが走ることになる。
-
-
-id一緒だー！！cachemergeしとこ！ってなる
-// OK
-```gql
-export const CORE_ME_INFO_FIELDS = gql`
-  fragment CoreMeInfo on Me {
-    id
-  }
-`;
-
-// コンポーネントAで利用
-export const GET_ME_INFO = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      ...CORE_ME_INFO_FIELDS
-      name
-    }
-  }
-`;
-
-// コンポーネントBで利用
-export const GET_ME_EMAIL = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      ...CORE_ME_INFO_FIELDS
-      email
-    }
-  }
-`;
-```
-
-idないと前回のcache dataがパージされる
-```gql
-// NG
-// コンポーネントAで利用
-export const GET_ME_INFO = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      name
-    }
-  }
-`;
-
-// コンポーネントBで利用
-export const GET_ME_EMAIL = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeInfo {
-    me {
-      email
-    }
-  }
-`;
-```
-
-- idないけど開発者が意思を持ってmergeすることもできる
-```ts
-export const client = new ApolloClient({
-  uri: process.env.GRAPHQL_ENDPOINT || 'http://localhost:4000/query',
-  cache: new InMemoryCache({
-    typePolicies:{
-      me:{
-        merge: true,
-      }
-    }
-  }),
-})
-
-```
