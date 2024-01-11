@@ -80,12 +80,32 @@ ex...`me.gql`
 `topCarousels.gql`
 
 
+### オペレーション名 命名規則について
+
+- UpperCamelCaseでプレフィックスに動詞を付け命名を行う
+
+```gql
+
+// OK
+query GetMeEmail {
+  me {
+    id
+    email
+  }
+}
+
+// NG
+query MeEmail {
+  me {
+    id
+    email
+  }
+}
 
 
+```
 
-### 各画面またはコンポーネントで利用するquery,mutation（以下queryで統一。※mutationの場合はその言葉に読み替えてください）の定義方法について
-
-- me schemaを利用する場合は、me.tsにqueryを定義する
+- me schemaを利用する場合は、me.qglにqueryを定義する
 - プレフィックスに動詞を付ける
 ```gql
 query GET_ME_INFO{
