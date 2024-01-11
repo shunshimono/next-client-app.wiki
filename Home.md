@@ -216,7 +216,7 @@ new InMemoryCache({
 
 GraphQLクエリの定義からCode Generatorを使用して生成された型定義とクエリを利用して、Apollo ClientのuseQuery/useLazyQuery/useMutationフックを使います。
 
-型定義の適用例：
+型定義の適用例：  
 以下の例では、GetArtistDocumentクエリに対応する型がdataに自動的に適用されています。これにより、data内のフィールド（この場合はartistやidなど）を使用する際に型安全性が保証されます。
 
 ```tsx
@@ -229,9 +229,9 @@ import { GetArtistDocument } from 'apollo/__generated__/client/graphql'
 function Example() {
   const { data } = useQuery(GetArtistDocument)
 
-  if (!data) return <div>...skeleton screen</div>
+  if (!data?.artist) return <div>...skeleton screen</div>
 
-  return <div>{data?.artist?.id}</div>
+  return <div>{data.artist.id}</div>
 }
 ```
 
