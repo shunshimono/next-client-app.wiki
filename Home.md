@@ -122,12 +122,22 @@ query MeEmail {
 ### Query,Mutation定義粒度
 
 - 共通して利用するfiledはFragment化し、機能単位でQuery,Mutationを定義する
+- 機能を実装する際に、不要なfiledを取得しないようにする
+
+<table>
+<tr>
+<td> OK </td> <td> NG </td>
+</tr>
+<tr>
+<td>
 
 ```gql
+# 機能A,B共通利用filed
 fragment CoreMeInfo on Me {
   id
 }
 
+# 機能Aで利用
 query GetMeGender {
   me {
     ...CoreMeInfo
@@ -135,10 +145,34 @@ query GetMeGender {
   }
 }
 
+# 機能Bで利用
 query GetMeEmail {
   me {
-    id
     email
   }
 }
 ```
+
+</td>
+<td>
+
+```gql
+# 機能A,B共通利用filed
+fragment CoreMeInfo on Me {
+  id
+}
+
+# 機能A/Bで利用
+# 機能Aでは、「gender」を利用していない場合オーバーフェッチになってしまう
+query GetMeInfo {
+  me {
+    ...CoreMeInfo
+    email
+    gender
+  }
+}
+```
+
+</td>
+</tr>
+</table>
