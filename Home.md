@@ -236,3 +236,36 @@ function Example() {
 ```
 
 このコードにおいて、data変数はGetArtistQuery（Code Generatorによって生成された型）に基づいて型付けされています。そのため、data.artistやdata.artist.idなどのフィールドを安全に利用でき、開発者は型不一致によるエラーについて心配する必要がありません。
+
+### 子コンポーネントのdataを送った際の型定義方法について
+
+親コンポーネントから子コンポーネントへデータを渡す際には、GraphQLクエリ定義から生成された型を利用します。これにより、コンポーネント間のデータの受け渡しにおいて型の整合性が保たれ、型関連のエラーを防ぐことができます。
+
+型付けの例：
+以下の例では、GetArtistDocumentクエリから得られたdataをChildコンポーネントに渡しています。GetArtistQuery型を用いて、Childコンポーネントのプロップスの型を定義しています。
+
+```tsx
+import {
+  GetArtistDocument,
+  GetArtistQuery,
+  GetMeInfoDocument,
+} from 'apollo/__generated__/client/graphql'
+
+function Page() {
+  const { data } = useQuery(GetArtistDocument)
+
+  if (!data?.artist) return <div>...skeleton screen</div>
+
+  return <Child data={data} />
+}
+
+type Props = {
+  data: GetArtistQuery
+}
+
+function Child({ data }: Props) {
+  return <div>{data.artist?.id}</div>
+}
+```
+
+このコードでは、PageコンポーネントからChildコンポーネントへのデータの受け渡しに型GetArtistQueryが使用されています。これにより、Childコンポーネント内でdataを扱う際に、型安全性が確保されます。また、data.artistやdata.artist.idなどのフィールドにアクセスする際に、存在しないプロパティへのアクセスや型不一致によるエラーを防ぐことができます。
