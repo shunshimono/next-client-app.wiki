@@ -211,3 +211,28 @@ new InMemoryCache({
 ```
 
 この例では、Apollo Clientは`name`と`album`の組み合わせを使用してArtistオブジェクトをキャッシュ内で一意に識別します。この方法により、idフィールドがない場合でもキャッシュを効果的に管理でき、データの整合性を保ちながら、異なるクエリから得られるデータを一貫して扱うことができます。
+
+### useQuery/useLazyQuery/useMutationの利用方法と型定義について
+
+GraphQLクエリの定義からCode Generatorを使用して生成された型定義とクエリを利用して、Apollo ClientのuseQuery/useLazyQuery/useMutationフックを使います。
+
+型定義の適用例：
+以下の例では、GetArtistDocumentクエリに対応する型がdataに自動的に適用されています。これにより、data内のフィールド（この場合はartistやidなど）を使用する際に型安全性が保証されます。
+
+```tsx
+'use client'
+
+import { useQuery } from '@apollo/client'
+
+import { GetArtistDocument } from 'apollo/__generated__/client/graphql'
+
+function Example() {
+  const { data } = useQuery(GetArtistDocument)
+
+  if (!data) return <div>...skeleton screen</div>
+
+  return <div>{data?.artist?.id}</div>
+}
+```
+
+このコードにおいて、data変数はGetArtistQuery（Code Generatorによって生成された型）に基づいて型付けされています。そのため、data.artistやdata.artist.idなどのフィールドを安全に利用でき、開発者は型不一致によるエラーについて心配する必要がありません。
