@@ -4,9 +4,7 @@
 
 ### 拡張子
 
-- 以下の理由からgqlの拡張子を利用する
-- 記述量が短い
-- 中央集権的に管理することで意図しない箇所での定義を防ぐ
+中央集権的に管理することで意図しない箇所での定義を防ぎ、記述量が短いためgqlの拡張子を利用する 
 
 <table>
 <tr>
@@ -75,14 +73,14 @@ query GetMeEmail {
 
 1. gqlファイル
 
-- 命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
-- ex...`me.gql`
+命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
+ex...`me.gql`
   `artist.gql`
   `topCarousels.gql`
 
 2. operation名
 
-- UpperCamelCaseでプレフィックスに動詞を付け命名を行う
+UpperCamelCaseでプレフィックスに動詞を付け命名を行う
 <table>
 <tr>
 <td> OK</td> <td> NG </td>
@@ -117,12 +115,14 @@ query MeEmail {
 
 3. Fragment名
 
-- UpperCamelCaseでプレフィックスにCoreを付け命名を行う
+UpperCamelCaseでプレフィックスにCoreを付け命名を行う
 
 ### Query,Mutation定義粒度
 
-- 共通して利用するfiledはFragment化し、機能単位でQuery,Mutationを定義する
-- 機能を実装する際に、不要なfiledを取得しないようにする
+共通して利用するfiledはFragment化し、機能単位でQuery,Mutationを定義する
+
+> [!WARNING]
+> 機能を実装する際に、不要なfiledを取得しないようにするに注意してください。
 
 <table>
 <tr>
