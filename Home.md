@@ -2,7 +2,7 @@
 
 ## GraphQL / Apollo Client
 
-### query,mutation定義ファイル 拡張子について
+### 定義ファイル 拡張子について
 - 以下の理由からgqlの拡張子を利用する
 - 記述量が短い
 - 中央集権的に管理することで意図しない箇所での定義を防ぐ
@@ -71,10 +71,11 @@ query GetMeEmail {
 </tr>
 </table>
 
-### ファイル命名規則
+### 定義ファイル 命名規則について
 - 以下の理由から命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
-- 今後バックエンド側がパフォーマンス的な観点でschema確認を行う可能性を含め、探しやすいように命名はroot_query,root_mutationに合わせる
-- ex...`me.gql`
+- 今後バックエンド側がパフォーマンス的な観点で確認を行う可能性を含め、探索しやすいようにする
+
+ex...`me.gql`
 `artist.gql`
 `topCarousels.gql`
 
