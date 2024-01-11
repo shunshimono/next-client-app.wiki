@@ -178,7 +178,22 @@ query GetMeInfo {
 </table>
 
 ### Cache
-Apollo Clientはidと__typenameを利用しcacheの正規化を行い、サービス内回遊中（SPA遷移中）であれば、同様のリクエストを実行しない[機構](https://www.apollographql.com/docs/react/caching/overview/)があるため、schemaでidを取得することが可能なfiledの場合必ずidを取得すること。
+Apollo Clientは GraphQLクエリ結果をメモリ内キャッシュ（グローバルな値）に保存する。これにより、同様のリクエストを送信することなく、すでにキャッシュされたデータのクエリにほぼ即座に応答できるようになる[機構](https://www.apollographql.com/docs/react/caching/overview/)を持っている
+
+- Cacheにdataが存在しない場合のリクエストフロー
+
+```mermaid
+sequenceDiagram
+  Apollo Client->>InMemoryCache: GetBook(bookId: "5")
+  Note over InMemoryCache: Book:5 で正規化されたcacheが見つからなかった
+  InMemoryCache->>GraphQL Server: Serverリクエスト
+  GraphQL Server->>InMemoryCache: Server responds<br/>with Book
+  Note over InMemoryCache: Book:5 is cached
+  InMemoryCache->>Apollo Client: Returns Book
+```
+
+
+idと__typenameを利用しcacheの正規化を行い、サービス内回遊中（SPA遷移中）であれば、同様のリクエストを実行しないがあるため、schemaでidを取得することが可能なfiledの場合必ずidを取得すること。
 
 - アンチパターン その1 id未指定
 
