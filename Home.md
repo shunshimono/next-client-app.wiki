@@ -181,15 +181,30 @@ query GetMeInfo {
 
 Apollo Clientは GraphQLクエリ結果をメモリ内キャッシュ（グローバルな値）に保存する。これにより、同様のリクエストを送信することなく、すでにキャッシュされたデータのクエリにほぼ即座に応答できるようになる[機構](https://www.apollographql.com/docs/react/caching/overview/)を持っている
 
+cache構成
+```json
+{
+  "ROOT_QUERY": {
+    "__typename": "Query",
+    "artist(id:'1')": "Artist:40c7073c-4a9c-c9e7-514d-e4b827964071"
+  },
+  "Artist:40c7073c-4a9c-c9e7-514d-e4b827964071": {
+    "__typename": "Artist",
+    "id": "40c7073c-4a9c-c9e7-514d-e4b827964071"
+  }
+}
+
+```
+
 query
 
 ```gql
-query GetEvent {
-  event(idOrSlug: "1") {
-    __typename
+query GetArtist {
+  artist(id: "1") {
     id
   }
 }
+
 ```
 
 response
