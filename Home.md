@@ -4,7 +4,7 @@
 
 ### 拡張子
 
-中央集権的に管理することで意図しない箇所での定義を防ぎ、記述量が短いためgqlの拡張子を利用する 
+tsファイルより記述量が少ないため、gqlの拡張子を利用する 
 
 <table>
 <tr>
@@ -178,6 +178,7 @@ query GetMeInfo {
 </table>
 
 ### Cache
+
 Apollo Clientは GraphQLクエリ結果をメモリ内キャッシュ（グローバルな値）に保存する。これにより、同様のリクエストを送信することなく、すでにキャッシュされたデータのクエリにほぼ即座に応答できるようになる[機構](https://www.apollographql.com/docs/react/caching/overview/)を持っている
 
 query
@@ -204,7 +205,9 @@ response
 }
 ```
 
-- Cacheにdataが存在しない場合のリクエストフロー
+#### リクエストフロー
+
+1. cacheにdataが存在しない場合
 
 ```mermaid
 sequenceDiagram
@@ -216,7 +219,7 @@ sequenceDiagram
   InMemoryCache->>Apollo Client: Eventのcache返す
 ```
 
-- Cacheにdataが存在する場合のリクエストフロー
+2. cacheにdataが存在する場合
 
 ```mermaid
 sequenceDiagram
@@ -226,24 +229,4 @@ sequenceDiagram
   Note over GraphQL Server: (Server is never queried)
 ```
 
-
-idと__typenameを利用しcacheの正規化を行い、サービス内回遊中（SPA遷移中）であれば、同様のリクエストを実行しないがあるため、schemaでidを取得することが可能なfiledの場合必ずidを取得すること。
-
-- アンチパターン その1 id未指定
-
-GetMeName→GetMeEmailの順でリクエストした場合、GetMeNameのcache dataが破棄され、再実行されることになる
-```gql
-# 機能Aで利用
-query GetMeName {
-  me {
-    name
-  }
-}
-
-# 機能Bで利用
-query GetMeEmail {
-  me {
-    email
-  }
-}
-```
+#### オブジェクトへの保存方法
