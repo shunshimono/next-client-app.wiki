@@ -2,10 +2,10 @@
 
 ## GraphQL / Apollo Client
 
-### スキーマ定義ファイル拡張子について
+### query,mutation定義ファイル 拡張子について
 - 以下の理由からgqlの拡張子を利用する
 - 記述量が短い
-- スキーマ定義ファイルをgql拡張子を利用することで、意図しない箇所でのschema定義を防ぐことができる
+- 中央集権的に管理することで意図しない箇所での定義を防ぐ
 
 <table>
 <tr>
@@ -71,65 +71,8 @@ query GetMeEmail {
 </tr>
 </table>
 
-`.ts`
-```ts
-// NG
-import { gql } from '@apollo/client'
-
-const CORE_ME_INFO_FIELDS = gql`
-  fragment CoreMeInfo on Me {
-    id
-  }
-`
-
-const GET_ME_GENDER = gql`
-  ${CORE_ME_INFO_FIELDS}
-  query GetMeGender {
-    me {
-      ...CoreMeInfo
-      gender
-    }
-  }
-`
-
-const GET_ME_EMAIL = gql`
-  query GetMeEmail {
-    me {
-      ...CoreMeInfo
-      email
-    }
-  }
-`
-
-```
-
-`.gql`
-```gql
-// OK
-fragment CoreMeInfo on Me {
-  id
-}
-
-query GetMeGender {
-  me {
-    ...CoreMeInfo
-    gender
-  }
-}
-
-query GetMeEmail {
-  me {
-    ...CoreMeInfo
-    email
-  }
-}
-
-```
-
-
-
-
 ### ファイル命名規則
+- 以下の理由から命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
 - 今後バックエンド側がパフォーマンス的な観点でschema確認を行う可能性を含め、探しやすいように命名はroot_query,root_mutationに合わせる
 - ex...`me.gql`
 `artist.gql`
@@ -137,9 +80,6 @@ query GetMeEmail {
 
 
 
-
-#### お気持ち
-tsファイルに記載すると、codegenの設定だったり、必要以上にファイルを増やさなくてもよく簡潔ではあるが、簡潔だからこそ「おやこんなところクエリが。。。」となる可能性があり、自分としては、.gqlファイルに定義し分離を行い中央集権的に管理したい←大規模向きだと考えてる。どのサービスもいずれ大規模目指すやろ！今のうちから最高の設計しておこうぜ！的な気持ちもある
 
 
 ### 各画面またはコンポーネントで利用するquery,mutation（以下queryで統一。※mutationの場合はその言葉に読み替えてください）の定義方法について
