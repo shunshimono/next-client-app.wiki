@@ -35,19 +35,19 @@ query GetMeEmail {
 
 ### 命名規則
 
-1. **`.gql`ファイルの命名**
+1. `.gql`ファイルの命名
 
 - **`.gql`ファイルの命名には、`root_query`や`root_mutation`に合わせてlowerCamelCase（最初の単語は小文字で、以降の単語の最初の文字は大文字）を用います。**
 - 例：`me.gql`,`artist.gql`,`topCarousels.gql`
 
-2. **オペレーション名**
+2. オペレーション名
 
 - **GraphQLのオペレーション（クエリやミューテーション）の命名にはUpperCamelCase（各単語の最初の文字は大文字）を用い、プレフィックスには適切な動詞を付けます。**
 
 - 正しい例：`query GetMeEmail { ... }`
 - 誤った例：`query MeEmail { ... }`
 
-3. **フラグメント名**
+3. フラグメント名
 
 - **GraphQLのフラグメント名にはUpperCamelCase（各単語の最初の文字は大文字）を使用し、プレフィックスとして「Core」を付けることで、そのフラグメントが共通または核となるフィールドセットを表すことを明示します。**
 - フラグメント命名の例：`CoreUser`,`CoreProductDetails`,`CoreContactInfo`
@@ -174,7 +174,7 @@ query GetArtist {
 
 この規約に従うことで、Apollo Clientのキャッシュシステムの有効活用が促進され、アプリケーションの全体的なパフォーマンスが向上します。また、データの一貫性と整合性を保ちながら、効率的なデータ取得が可能になります。
 
-### キャッシュマージのためのkeyFieldsとmerge設定
+### idがない場合のキャッシュマージのkeyFieldsとmerge設定
 
 Apollo Clientでは、オブジェクトのidが存在しない場合でも、keyFieldsとmergeオプションを利用してキャッシュを効果的に管理することが可能です。
 
