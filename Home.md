@@ -2,7 +2,8 @@
 
 ## GraphQL / Apollo Client
 
-### 拡張子について
+### 拡張子
+
 - 以下の理由からgqlの拡張子を利用する
 - 記述量が短い
 - 中央集権的に管理することで意図しない箇所での定義を防ぐ
@@ -64,21 +65,23 @@ query GetMeEmail {
     email
   }
 }
-
 ```
 
 </td>
 </tr>
 </table>
 
-### 命名規則について
-1. gqlファイル 
+### 命名規則
+
+1. gqlファイル
+
 - 命名はroot_query,root_mutationに合わせ、lowerCamelCaseで記載を行う
 - ex...`me.gql`
-`artist.gql`
-`topCarousels.gql`
+  `artist.gql`
+  `topCarousels.gql`
 
 2. operation名
+
 - UpperCamelCaseでプレフィックスに動詞を付け命名を行う
 <table>
 <tr>
@@ -106,8 +109,6 @@ query MeEmail {
     email
   }
 }
-
-
 ```
 
 </td>
@@ -116,14 +117,13 @@ query MeEmail {
 
 3. Fragment名
 
-- - UpperCamelCaseでプレフィックスにCoreを付け命名を行う
+- UpperCamelCaseでプレフィックスにCoreを付け命名を行う
 
+### Query,Mutation定義粒度
 
-
-### Query,Mutation 定義粒度について
 - 共通して利用するfiledはFragment化し、機能単位でQuery,Mutationを定義する
 
-```
+```gql
 fragment CoreMeInfo on Me {
   id
 }
@@ -142,4 +142,3 @@ query GetMeEmail {
   }
 }
 ```
-
